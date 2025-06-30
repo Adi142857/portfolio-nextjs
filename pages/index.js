@@ -1,6 +1,6 @@
 import Layout from '../components/Layout';
 import Link from 'next/link';
-import { FaGithub, FaInstagram } from 'react-icons/fa';
+import { FaGithub, FaInstagram, FaLinkedin  } from 'react-icons/fa';
 import { SiLeetcode, SiCodechef } from 'react-icons/si';
 
 export default function Home() {
@@ -55,7 +55,7 @@ export default function Home() {
                         <h3 className="font-semibold">Reliance Jio – Software Development Engineer</h3>
                         <p className="text-sm text-gray-500 dark:text-gray-400">Oct&nbsp;2023 – Present · Ghansoli, India</p>
                         <ul className="mt-2 space-y-2 list-disc list-inside text-gray-700 dark:text-gray-300">
-                            <li>Built <strong>JioCloudPC</strong>, a cloud-based virtual PC for 10K+ devices; shipped 40+ backend APIs &amp; a custom CMS.</li>
+                            <li>Contributed to building <strong>JioCloudPC</strong>, a cloud-based virtual PC deployed on 10K+ devices, developed 40+ backend APIs &amp; a custom CMS.</li>
                             <li>Enhanced <strong>JioEngage</strong> OTT gamification, adding real-time pub/sub games that drove 100K+ MAUs.</li>
                             <li>Introduced RabbitMQ &amp; Redis clusters, cutting response times by 25 % and infra cost by 30 %.</li>
                             <li>Optimised APIs from 5-6 s to &lt;500 ms, achieving 4 K RPS in k6 load tests.</li>
@@ -129,8 +129,8 @@ export default function Home() {
                     <Link href="https://www.codechef.com/users/adityaramce" target="_blank" aria-label="CodeChef" className="hover:text-accent transition-colors">
                         <SiCodechef />
                     </Link>
-                    <Link href="https://www.instagram.com/adi1402_/" target="_blank" aria-label="Instagram" className="hover:text-accent transition-colors">
-                        <FaInstagram />
+                    <Link href="https://www.linkedin.com/in/aditya-ramakrishnan-49bb831a9/" target="_blank" aria-label="LinkedIn" className="hover:text-accent transition-colors">
+                        <FaLinkedin />
                     </Link>
                 </div>
 
