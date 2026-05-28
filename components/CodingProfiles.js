@@ -4,7 +4,7 @@ import { SiLeetcode, SiGeeksforgeeks } from 'react-icons/si';
 import { useState, useEffect, useMemo } from 'react';
 
 const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-                     'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 // Pre-compute week dates (52 weeks, index 0 = oldest, 51 = most recent)
 // Returns array of Date objects representing the Sunday of each week column
@@ -63,15 +63,14 @@ const ContributionGraph = ({ grid, weekDates, monthLabels }) => {
                                     ? {
                                         backgroundColor: `rgba(52, 211, 153, ${0.2 + intensity * 0.8})`,
                                         boxShadow: intensity > 0.7 ? '0 0 4px rgba(52, 211, 153, 0.5)' : 'none'
-                                      }
+                                    }
                                     : undefined;
 
                                 return (
                                     <div
                                         key={`${dayRow}-${weekCol}`}
-                                        className={`w-3 h-3 rounded-sm transition-all duration-200 group-hover:scale-110 cursor-pointer shrink-0 ${
-                                            intensity > 0 ? '' : 'bg-gray-200 dark:bg-gray-700'
-                                        }`}
+                                        className={`w-3 h-3 rounded-sm transition-all duration-200 group-hover:scale-110 cursor-pointer shrink-0 ${intensity > 0 ? '' : 'bg-gray-200 dark:bg-gray-700'
+                                            }`}
                                         style={cellStyle}
                                         title={tooltipText}
                                     />
@@ -142,7 +141,7 @@ const CodingProfiles = () => {
             color: 'from-green-400 to-emerald-600',
             iconColor: 'text-green-600 dark:text-green-400',
             bgColor: 'bg-white dark:bg-gray-900/50',
-            description: 'Algorithm & Data Structure Practice',
+            //   description: 'Algorithm & Data Structure Practice',
             data: profileData.leetcode,
             getStats: (data) => ({ label: 'Problems Solved', value: data?.totalSolved?.toString() || '200+' }),
         },
@@ -154,7 +153,7 @@ const CodingProfiles = () => {
             color: 'from-green-400 to-emerald-600',
             iconColor: 'text-green-600 dark:text-green-400',
             bgColor: 'bg-white dark:bg-gray-900/50',
-            description: 'Open Source & Personal Projects',
+            //   description: 'Open Source & Personal Projects',
             data: profileData.github,
             getStats: (data) => ({ label: 'Repositories', value: data?.publicRepos?.toString() || '15+' }),
         },
@@ -166,7 +165,7 @@ const CodingProfiles = () => {
             color: 'from-green-400 to-emerald-600',
             iconColor: 'text-green-600 dark:text-green-400',
             bgColor: 'bg-white dark:bg-gray-900/50',
-            description: 'DSA & Interview Preparation',
+            //   description: 'DSA & Interview Preparation',
             data: profileData.geeksforgeeks,
             getStats: (data) => ({ label: 'Problems Solved', value: data?.articles?.toString() || '50+' }),
         },
