@@ -1,6 +1,7 @@
 import Layout from '../components/Layout';
+import CodingProfiles from '../components/CodingProfiles';
 import Link from 'next/link';
-import { FaGithub, FaInstagram, FaLinkedin  } from 'react-icons/fa';
+import { FaGithub, FaInstagram, FaLinkedin } from 'react-icons/fa';
 import { SiLeetcode, SiCodechef } from 'react-icons/si';
 
 export default function Home() {
@@ -8,7 +9,7 @@ export default function Home() {
         <Layout>
             <section id="about" className="space-y-6 md:space-y-8 scroll-mt-24">
                 <h2 className="text-2xl sm:text-3xl font-bold mb-4">About</h2>
-                <div className="flex flex-col md:flex-row items-center md:items-start gap-6 md:gap-10">
+                <div className="flex flex-col md:flex-row items-center md:items-center gap-6 md:gap-10">
                     <img
                         src="/profile.png"
                         alt="Aditya Ramakrishnan profile photo"
@@ -17,12 +18,9 @@ export default function Home() {
                     <div className="prose-sm sm:prose dark:prose-invert max-w-none text-gray-700 dark:text-gray-300">
                         <p>
                             I am a Software Development Engineer who loves turning complex
-                            challenges into elegant, user-centric products. My work spans high-throughput real-time services,
-                            OTT gamification at scale, cloud and devops.
-                        </p>
-                        <p>
-                            Equipped with full-stack skills (React, Node, TypeScript), infrastructure know-how
-                            (Docker, Kubernetes, AWS &amp; GCP) and a data-driven mindset, I aim to ship code that is both
+                            challenges into elegant, user-centric products.
+                            With a strong foundation in backend development
+                            and a data-driven mindset, I aim to ship code that is both
                             performant and delightful.
                         </p>
                     </div>
@@ -35,10 +33,11 @@ export default function Home() {
                 <h2 className="text-2xl sm:text-3xl font-bold">Skills</h2>
                 <ul className="grid grid-cols-2 sm:grid-cols-3 gap-y-2 text-gray-700 dark:text-gray-300 list-disc list-inside">
                     <li>JavaScript / TypeScript</li>
-                    <li>C++</li>
+                    <li>Java / C++</li>
                     <li>React&nbsp;/ Next.js</li>
                     <li>Node.js / Express</li>
-                    <li>Vue.js</li>
+                    <li>Spring Boot</li>
+                    <li>MySQL / MongoDB</li>
                     <li>Tailwind CSS</li>
                     <li>Docker &amp; Kubernetes</li>
                     <li>Redis / RabbitMQ / Kafka</li>
@@ -50,15 +49,29 @@ export default function Home() {
 
             <section id="experience" className="space-y-6 md:space-y-8 scroll-mt-24">
                 <h2 className="text-2xl sm:text-3xl font-bold">Experience</h2>
-                <div className="space-y-6">
+                <div className="space-y-8">
+                    <article>
+                        <h3 className="font-semibold">Cimpress (WIRmachenDRUCK) – Software Development Engineer</h3>
+                        <p className="text-sm text-gray-500 dark:text-gray-400">Jan&nbsp;2026 – Present · Remote</p>
+                        <ul className="mt-2 space-y-2 list-disc list-inside text-gray-700 dark:text-gray-300">
+                            <li>Built and optimized scalable backend services using Node.js, improving API response times by 30%.</li>
+                            <li>Worked on enterprise order-processing workflows and product configuration systems handling thousands of daily transactions.</li>
+                            <li>Contributed to backend architecture improvements involving microservices, caching, and distributed systems.</li>
+                            <li>Worked on checkout-related microservice flows using Java, Spring Boot, REST APIs, and Maven for order processing and payment workflows.</li>
+                        </ul>
+                    </article>
                     <article>
                         <h3 className="font-semibold">Reliance Jio – Software Development Engineer</h3>
-                        <p className="text-sm text-gray-500 dark:text-gray-400">Oct&nbsp;2023 – Present · Ghansoli, India</p>
+                        <p className="text-sm text-gray-500 dark:text-gray-400">Jul&nbsp;2023 – Dec&nbsp;2025 · Ghansoli, India</p>
                         <ul className="mt-2 space-y-2 list-disc list-inside text-gray-700 dark:text-gray-300">
-                            <li>Contributed to building <strong>JioCloudPC</strong>, a cloud-based virtual PC deployed on 10K+ devices, developed 40+ backend APIs &amp; a custom CMS.</li>
-                            <li>Enhanced <strong>JioEngage</strong> OTT gamification, adding real-time pub/sub games that drove 100K+ MAUs.</li>
-                            <li>Introduced RabbitMQ &amp; Redis clusters, cutting response times by 25 % and infra cost by 30 %.</li>
-                            <li>Optimised APIs from 5-6 s to &lt;500 ms, achieving 4 K RPS in k6 load tests.</li>
+                            <li>Built and maintained scalable backend microservices using Java Spring Boot, Node.js, TypeScript, and NestJS supporting 10K+ devices.</li>
+                            <li>Developed RESTful APIs and backend services for the JioCloudPC SMB platform using distributed microservice architecture.</li>
+                            <li>Worked on Spring Boot and Maven-based services involving authentication, device management, and workflow processing.</li>
+                            <li>Designed a real-time pub/sub system using SocketCluster supporting 1M+ concurrent users.</li>
+                            <li>Reduced API response time from 2–3 seconds to 500 ms through indexing, query optimization, and payload tuning.</li>
+                            <li>Implemented Redis caching to improve application performance and reduce database load.</li>
+                            <li>Built scalable microservices handling 195K+ transactions for campaign and engagement workflows.</li>
+                            <li>Worked with SQL, MongoDB, REST APIs, caching, and distributed backend systems in enterprise-scale applications.</li>
                         </ul>
                     </article>
                 </div>
@@ -107,6 +120,10 @@ export default function Home() {
                     </li>
                 </ul>
             </section>
+
+            <hr className="my-12 border-gray-200 dark:border-gray-800" />
+
+            <CodingProfiles />
 
             <hr className="my-12 border-gray-200 dark:border-gray-800" />
 

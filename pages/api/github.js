@@ -1,0 +1,102 @@
+// API route to fetch GitHub contribution data by scraping the public profile page
+// GitHub renders data-date and data-level (0-4) in HTML, accessible without auth
+export default async function handler(req, res) {
+    const username = 'Adi142857';
+
+    try {
+        // Fetch the contributions tab HTML (works without login, same as incognito)
+        const response = await fetch(
+            `https://github.com/${username}?action=show&controller=profiles&tab=contributions&user_id=${username}`,
+            {
+                headers: {
+                    'accept': 'text/html',
+                    'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+                    'x-requested-with': 'XMLHttpRequest',
+                }
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error(`GitHub returned ${response.status}`);
+        }
+
+        const html = await response.text();
+
+        // Parse all ContributionCalendar-day cells
+        // Each looks like: <td data-date="2026-02-28" data-level="2" ...>
+        const cellRegex = /data-date="(\d{4}-\d{2}-\d{2})"[^>]*data-level="([0-4])"/g;
+        // Also handle reversed attribute order
+        const cellRegex2 = /data-level="([0-4])"[^>]*data-date="(\d{4}-\d{2}-\d{2})"/g;
+
+        const contributions = new Map(); // date string -> level (0-4)
+
+        let match;
+        while ((match = cellRegex.exec(html)) !== null) {
+            contributions.set(match[1], parseInt(match[2]));
+        }
+        // Try reversed order too
+        while ((match = cellRegex2.exec(html)) !== null) {
+            if (!contributions.has(match[2])) {
+                contributions.set(match[2], parseInt(match[1]));
+            }
+        }
+
+        if (contributions.size === 0) {
+            throw new Error('No contribution cells found in HTML');
+        }
+
+        // Build grid: 7 rows (0=Sun..6=Sat) x 52 cols (0=oldest..51=most recent)
+        const grid = Array.from({ length: 7 }, () => Array(52).fill(0));
+
+        const now = new Date();
+        const oneYearAgo = new Date(now.getTime() - 52 * 7 * 24 * 60 * 60 * 1000);
+
+        contributions.forEach((level, dateStr) => {
+            const date = new Date(dateStr + 'T12:00:00Z'); // noon UTC to avoid timezone flip
+            if (date < oneYearAgo) return;
+
+            const dayOfWeek = date.getUTCDay(); // 0=Sun, 6=Sat
+            const msFromYearAgo = date - oneYearAgo;
+            const weekIndex = Math.floor(msFromYearAgo / (7 * 24 * 60 * 60 * 1000));
+
+            if (weekIndex >= 0 && weekIndex < 52) {
+                // Normalize level 0-4 to 0-1
+                grid[dayOfWeek][weekIndex] = level / 4;
+            }
+        });
+
+        // Also fetch basic user info from API (no token needed for public data)
+        let publicRepos = 0;
+        let followers = 0;
+        try {
+            const userRes = await fetch(`https://api.github.com/users/${username}`, {
+                headers: process.env.GITHUB_TOKEN
+                    ? { 'Authorization': `token ${process.env.GITHUB_TOKEN}` }
+                    : {}
+            });
+            if (userRes.ok) {
+                const userData = await userRes.json();
+                publicRepos = userData.public_repos || 0;
+                followers = userData.followers || 0;
+            }
+        } catch (_) { /* optional */ }
+
+        res.status(200).json({
+            username,
+            publicRepos,
+            followers,
+            contributionGrid: grid,
+            totalContributions: contributions.size
+        });
+
+    } catch (error) {
+        console.error('GitHub scrape error:', error);
+        res.status(200).json({
+            username,
+            publicRepos: 0,
+            followers: 0,
+            contributionGrid: Array.from({ length: 7 }, () => Array(52).fill(0)),
+            error: error.message
+        });
+    }
+}
