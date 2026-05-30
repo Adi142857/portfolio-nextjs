@@ -27,11 +27,15 @@ export default async function handler(req, res) {
         }
 
         // Build contribution grid (7 rows x 52 weeks)
-        // Row = day of week (0=Sun, 6=Sat), Col = week index (0 = oldest, 51 = most recent)
+        // Align to Sunday boundaries so column 51 = the current week (today is always visible)
         const commitCounts = Array.from({ length: 7 }, () => Array(52).fill(0));
 
         const now = new Date();
-        const oneYearAgo = new Date(now.getTime() - 52 * 7 * 24 * 60 * 60 * 1000);
+        const utcDayOfWeek = now.getUTCDay();
+        const thisSundayMs = Date.UTC(
+            now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()
+        ) - utcDayOfWeek * 86400000;
+        const startSundayMs = thisSundayMs - 51 * 7 * 86400000;
 
         let totalSolved = 0;
 
@@ -44,11 +48,10 @@ export default async function handler(req, res) {
 
                 // user_subtime format: "2026-05-06 00:06:05"
                 const date = new Date(problem.user_subtime.replace(' ', 'T') + 'Z');
-                if (isNaN(date) || date < oneYearAgo) return;
+                if (isNaN(date)) return;
 
-                const dayOfWeek = date.getDay(); // 0=Sun, 6=Sat
-                const msFromYearAgo = date - oneYearAgo;
-                const weekIndex = Math.floor(msFromYearAgo / (7 * 24 * 60 * 60 * 1000));
+                const dayOfWeek = date.getUTCDay();
+                const weekIndex = Math.floor((date.getTime() - startSundayMs) / (7 * 86400000));
 
                 if (weekIndex >= 0 && weekIndex < 52) {
                     commitCounts[dayOfWeek][weekIndex]++;
@@ -62,6 +65,7 @@ export default async function handler(req, res) {
             row.map(count => count / maxVal)
         );
 
+        res.setHeader('Cache-Control', 'no-store, max-age=0');
         res.status(200).json({
             username,
             articles: totalSolved,
@@ -72,6 +76,7 @@ export default async function handler(req, res) {
     } catch (error) {
         console.error('GeeksforGeeks API error:', error);
         // Return empty grid on error (not fake data)
+        res.setHeader('Cache-Control', 'no-store, max-age=0');
         res.status(200).json({
             username,
             points: 0,

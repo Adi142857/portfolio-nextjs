@@ -6,7 +6,7 @@ node_modules/
 
 # Dependency lock files (optional - see below)
 # Uncomment one based on your package manager
-# package-lock.json
+package-lock.json
 # yarn.lock
 
 # Logs

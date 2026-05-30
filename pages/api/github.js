@@ -46,18 +46,20 @@ export default async function handler(req, res) {
         }
 
         // Build grid: 7 rows (0=Sun..6=Sat) x 52 cols (0=oldest..51=most recent)
+        // Align to Sunday boundaries so column 51 = the current week (today is always visible)
         const grid = Array.from({ length: 7 }, () => Array(52).fill(0));
 
         const now = new Date();
-        const oneYearAgo = new Date(now.getTime() - 52 * 7 * 24 * 60 * 60 * 1000);
+        const utcDayOfWeek = now.getUTCDay();
+        const thisSundayMs = Date.UTC(
+            now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()
+        ) - utcDayOfWeek * 86400000;
+        const startSundayMs = thisSundayMs - 51 * 7 * 86400000;
 
         contributions.forEach((level, dateStr) => {
             const date = new Date(dateStr + 'T12:00:00Z'); // noon UTC to avoid timezone flip
-            if (date < oneYearAgo) return;
-
-            const dayOfWeek = date.getUTCDay(); // 0=Sun, 6=Sat
-            const msFromYearAgo = date - oneYearAgo;
-            const weekIndex = Math.floor(msFromYearAgo / (7 * 24 * 60 * 60 * 1000));
+            const dayOfWeek = date.getUTCDay();
+            const weekIndex = Math.floor((date.getTime() - startSundayMs) / (7 * 86400000));
 
             if (weekIndex >= 0 && weekIndex < 52) {
                 // Normalize level 0-4 to 0-1
@@ -81,6 +83,7 @@ export default async function handler(req, res) {
             }
         } catch (_) { /* optional */ }
 
+        res.setHeader('Cache-Control', 'no-store, max-age=0');
         res.status(200).json({
             username,
             publicRepos,
@@ -91,6 +94,7 @@ export default async function handler(req, res) {
 
     } catch (error) {
         console.error('GitHub scrape error:', error);
+        res.setHeader('Cache-Control', 'no-store, max-age=0');
         res.status(200).json({
             username,
             publicRepos: 0,

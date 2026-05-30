@@ -44,22 +44,25 @@ export default async function handler(req, res) {
             const calendar = JSON.parse(user.userCalendar?.submissionCalendar || '{}');
 
             // Build contribution grid (7 rows x 52 weeks)
-            // Row = day of week (0=Sun, 6=Sat), Col = week index (0 = oldest, 51 = most recent)
+            // Align to Sunday boundaries so column 51 = the current week (today is always visible)
             const commitCounts = Array.from({ length: 7 }, () => Array(52).fill(0));
 
             const now = new Date();
-            const oneYearAgo = new Date(now.getTime() - 52 * 7 * 24 * 60 * 60 * 1000);
+            // Find the start of the current week (Sunday midnight UTC)
+            const utcDayOfWeek = now.getUTCDay();
+            const thisSundayMs = Date.UTC(
+                now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()
+            ) - utcDayOfWeek * 86400000;
+            // Go back 51 weeks → start of column 0
+            const startSundayMs = thisSundayMs - 51 * 7 * 86400000;
 
             Object.entries(calendar).forEach(([timestamp, count]) => {
                 const date = new Date(parseInt(timestamp) * 1000);
-                if (date < oneYearAgo) return;
-
-                const dayOfWeek = date.getDay(); // 0=Sun, 6=Sat
-                const msFromYearAgo = date - oneYearAgo;
-                const weekIndex = Math.floor(msFromYearAgo / (7 * 24 * 60 * 60 * 1000));
+                const dayOfWeek = date.getUTCDay();
+                const weekIndex = Math.floor((date.getTime() - startSundayMs) / (7 * 86400000));
 
                 if (weekIndex >= 0 && weekIndex < 52) {
-                    commitCounts[dayOfWeek][weekIndex] = Math.min(count / 10, 1); // Normalize
+                    commitCounts[dayOfWeek][weekIndex] = Math.min(count / 10, 1);
                 }
             });
 
@@ -68,6 +71,7 @@ export default async function handler(req, res) {
             const totalSolved = acStats.find(s => s.difficulty === 'All')?.count
                 ?? acStats.filter(s => s.difficulty !== 'All').reduce((sum, s) => sum + s.count, 0);
 
+            res.setHeader('Cache-Control', 'no-store, max-age=0');
             res.status(200).json({
                 username: user.username,
                 totalSolved,
@@ -83,6 +87,7 @@ export default async function handler(req, res) {
     } catch (error) {
         console.error('LeetCode API Error:', error);
         // Return empty grid on error (not fake data)
+        res.setHeader('Cache-Control', 'no-store, max-age=0');
         res.status(200).json({
             username,
             totalSolved: 200,

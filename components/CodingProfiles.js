@@ -7,13 +7,20 @@ const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
     'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 // Pre-compute week dates (52 weeks, index 0 = oldest, 51 = most recent)
-// Returns array of Date objects representing the Sunday of each week column
+// Column 51 is always the CURRENT week so today is always visible.
+// Uses UTC noon to avoid local-timezone date shifts in tooltip formatting.
 function getWeekDates() {
     const now = new Date();
-    const oneYearAgo = new Date(now.getTime() - 52 * 7 * 24 * 60 * 60 * 1000);
-    return Array.from({ length: 52 }, (_, i) => {
-        return new Date(oneYearAgo.getTime() + i * 7 * 24 * 60 * 60 * 1000);
-    });
+    // Find this week's Sunday at noon UTC
+    const utcDayOfWeek = now.getUTCDay(); // 0=Sun … 6=Sat
+    const thisSundayMs = Date.UTC(
+        now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 12, 0, 0
+    ) - utcDayOfWeek * 86400000;
+    // Go back 51 weeks → the Sunday that starts column 0
+    const startSundayMs = thisSundayMs - 51 * 7 * 86400000;
+    return Array.from({ length: 52 }, (_, i) =>
+        new Date(startSundayMs + i * 7 * 86400000)
+    );
 }
 
 // Compute which week columns are the first week of a new month

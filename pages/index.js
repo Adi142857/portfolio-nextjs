@@ -29,6 +29,10 @@ export default function Home() {
 
             <hr className="my-12 border-gray-200 dark:border-gray-800" />
 
+            <CodingProfiles />
+
+            <hr className="my-12 border-gray-200 dark:border-gray-800" />
+
             <section id="skills" className="space-y-6 md:space-y-8 scroll-mt-24">
                 <h2 className="text-2xl sm:text-3xl font-bold">Skills</h2>
                 <ul className="grid grid-cols-2 sm:grid-cols-3 gap-y-2 text-gray-700 dark:text-gray-300 list-disc list-inside">
@@ -120,10 +124,6 @@ export default function Home() {
                     </li>
                 </ul>
             </section>
-
-            <hr className="my-12 border-gray-200 dark:border-gray-800" />
-
-            <CodingProfiles />
 
             <hr className="my-12 border-gray-200 dark:border-gray-800" />
 
