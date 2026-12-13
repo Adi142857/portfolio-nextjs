@@ -162,7 +162,8 @@ const CodingProfiles = () => {
             bgColor: 'bg-white dark:bg-gray-900/50',
             //   description: 'Open Source & Personal Projects',
             data: profileData.github,
-            getStats: (data) => ({ label: 'Repositories', value: data?.publicRepos?.toString() || '15+' }),
+            // publicRepos is 0 when the API call failed, so treat it as missing
+            getStats: (data) => ({ label: 'Public Repositories', value: data?.publicRepos ? String(data.publicRepos) : '60+' }),
         },
         {
             name: 'GeeksforGeeks',
@@ -224,11 +225,6 @@ const CodingProfiles = () => {
                                     </div>
                                 </div>
 
-                                {/* Description */}
-                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
-                                    {profile.description}
-                                </p>
-
                                 {/* Contribution graph with month labels */}
                                 <div className="mb-4">
                                     <p className="text-xs text-gray-500 dark:text-gray-400 font-medium mb-2">
@@ -239,7 +235,6 @@ const CodingProfiles = () => {
                                         <div className="space-y-1">
                                             {Array.from({ length: 7 }).map((_, r) => (
                                                 <div key={r} className="flex gap-1">
-                                                    <div className="w-[22px] shrink-0" />
                                                     {Array.from({ length: 52 }).map((_, c) => (
                                                         <div key={c} className="w-3 h-3 rounded-sm bg-gray-200 dark:bg-gray-700 animate-pulse shrink-0" />
                                                     ))}

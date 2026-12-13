@@ -8,7 +8,7 @@ module.exports = {
     theme: {
         extend: {
             colors: {
-                accent: 'var(--accent)',
+                accent: 'rgb(var(--accent-rgb) / <alpha-value>)',
             },
             fontFamily: {
                 sans: ['Inter', 'ui-sans-serif', 'system-ui'],

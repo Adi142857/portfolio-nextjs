@@ -71,11 +71,17 @@ export default async function handler(req, res) {
         let publicRepos = 0;
         let followers = 0;
         try {
-            const userRes = await fetch(`https://api.github.com/users/${username}`, {
+            const userUrl = `https://api.github.com/users/${username}`;
+            let userRes = await fetch(userUrl, {
                 headers: process.env.GITHUB_TOKEN
                     ? { 'Authorization': `token ${process.env.GITHUB_TOKEN}` }
                     : {}
             });
+            // An expired/invalid token returns 401 even for public data; retry anonymously
+            if (userRes.status === 401 && process.env.GITHUB_TOKEN) {
+                console.warn('GITHUB_TOKEN rejected (401); retrying without auth');
+                userRes = await fetch(userUrl);
+            }
             if (userRes.ok) {
                 const userData = await userRes.json();
                 publicRepos = userData.public_repos || 0;

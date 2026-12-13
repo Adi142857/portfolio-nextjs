@@ -1,33 +1,31 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 
 const ThemeContext = createContext({
-    theme: 'light',
+    theme: 'dark',
     toggleTheme: () => {},
 });
 
 export const ThemeProvider = ({ children }) => {
     const [theme, setTheme] = useState('dark');
+    // Prevents the apply effect from overwriting the saved preference
+    // with the default before it has been read.
+    const [ready, setReady] = useState(false);
 
-    // Load saved preference
+    // Load saved preference (already applied pre-paint by the script in _document.js)
     useEffect(() => {
-        const stored = typeof window !== 'undefined' ? localStorage.getItem('theme') : null;
-        if (stored) setTheme(stored);
+        const stored = localStorage.getItem('theme');
+        if (stored === 'light' || stored === 'dark') setTheme(stored);
+        setReady(true);
     }, []);
 
-    // Apply theme to document root
+    // Apply theme to document root and persist it
     useEffect(() => {
-        if (typeof document !== 'undefined') {
-            document.documentElement.setAttribute('data-theme', theme);
-            if (theme === 'dark') {
-                document.documentElement.classList.add('dark');
-            } else {
-                document.documentElement.classList.remove('dark');
-            }
-        }
-        if (typeof window !== 'undefined') {
-            localStorage.setItem('theme', theme);
-        }
-    }, [theme]);
+        if (!ready) return;
+        const root = document.documentElement;
+        root.setAttribute('data-theme', theme);
+        root.classList.toggle('dark', theme === 'dark');
+        localStorage.setItem('theme', theme);
+    }, [theme, ready]);
 
     const toggleTheme = () => setTheme(prev => (prev === 'dark' ? 'light' : 'dark'));
 
@@ -38,4 +36,4 @@ export const ThemeProvider = ({ children }) => {
     );
 };
 
-export const useTheme = () => useContext(ThemeContext); 
+export const useTheme = () => useContext(ThemeContext);

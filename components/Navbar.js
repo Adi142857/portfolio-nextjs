@@ -26,12 +26,17 @@ const Navbar = () => {
                         className="md:hidden text-2xl focus:outline-none"
                         onClick={toggleMenu}
                         aria-label="Toggle Navigation"
+                        aria-expanded={open}
+                        aria-controls="mobile-nav"
                     >
                         {open ? '✕' : '☰'}
                     </button>
 
-                    <Link href="/" className="text-xl font-semibold whitespace-nowrap">
-                        
+                    <Link
+                        href="/"
+                        className="text-lg font-semibold whitespace-nowrap !text-gray-900 dark:!text-white hover:no-underline"
+                    >
+                        Aditya<span className="text-accent">.</span>
                     </Link>
                 </div>
 
@@ -60,7 +65,7 @@ const Navbar = () => {
 
             {/* Mobile dropdown menu */}
             {open && (
-                <nav className="md:hidden bg-white dark:bg-black border-t border-gray-200 dark:border-gray-800 px-4 py-4 space-y-3">
+                <nav id="mobile-nav" className="md:hidden bg-white dark:bg-black border-t border-gray-200 dark:border-gray-800 px-4 py-4 space-y-3">
                     {navItems.map(item => (
                         <Link
                             key={item.href}
